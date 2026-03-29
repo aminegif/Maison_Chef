@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Maison Chef — Menu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --brown:       #4B2E0C;
+      --brown-mid:   #6B3E1A;
+      --brown-light: #A0622A;
+      --price:       #C0531A;
+      --cream:       #F7EFE3;
+      --cream-dark:  #EFE0CC;
+      --white:       #FFFFFF;
+      --green-wa:    #25D366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--cream);
+      color: var(--brown);
+      /* Extra bottom padding for iPhone home indicator */
+      padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    }
+
+    /* HEADER */
+    header { background: var(--brown); text-align: center; padding: 26px 20px 20px; }
+    .logo-ring { display: -webkit-inline-flex; display: inline-flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,215,0,0.45); margin-bottom: 8px; font-size: 1.9rem; }
+    header h1 { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: #FFD700; letter-spacing: 3px; }
+    header h1 span { color: #fff; }
+    header p { font-size: 0.76rem; color: rgba(247,239,227,0.7); margin-top: 4px; }
+    .table-badge { display: none; background: rgba(255,215,0,0.18); border: 1px solid rgba(255,215,0,0.45); color: #FFD700; padding: 4px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; margin-top: 8px; }
+
+    /* NAV */
+    .nav-tabs {
+      display: -webkit-flex;
+      display: flex;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--brown-mid);
+      padding: 9px 12px;
+      gap: 7px;
+      scrollbar-width: none;
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      color: rgba(247,239,227,0.85);
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-size: 0.73rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      -webkit-transition: all 0.2s;
+      transition: all 0.2s;
+      white-space: nowrap;
+      /* Prevent iOS button styling */
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .nav-tab.active, .nav-tab:hover { background: var(--cream); color: var(--brown); border-color: var(--cream); font-weight: 700; }
+
+    /* SECTIONS */
+    .section { padding: 22px 14px 8px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--brown); border-left: 4px solid var(--price); padding-left: 11px; margin-bottom: 13px; }
+    .sub-title { font-size: 0.75rem; font-weight: 700; color: var(--brown-mid); text-transform: uppercase; letter-spacing: 0.8px; margin: 13px 0 8px; padding: 4px 10px; background: var(--cream-dark); border-radius: 6px; display: inline-block; }
+
+    /* MENU ITEM */
+    .items-grid { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; gap: 7px; }
+    .menu-item { background: var(--white); border-radius: 12px; padding: 11px 12px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; box-shadow: 0 1px 5px rgba(0,0,0,0.055); gap: 8px; -webkit-transition: box-shadow 0.2s; transition: box-shadow 0.2s; }
+    .menu-item.in-cart { box-shadow: 0 0 0 2px var(--green-wa); }
+    .item-info { -webkit-flex: 1; flex: 1; min-width: 0; }
+    .item-name { font-size: 0.86rem; font-weight: 500; color: var(--brown); }
+    .item-price { font-size: 0.82rem; font-weight: 700; color: var(--price); }
+
+    /* QTY CONTROLS */
+    .qty-ctrl { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; gap: 6px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer;
+      font-size: 1.1rem; font-weight: 700;
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: center; justify-content: center;
+      font-family: 'Poppins', sans-serif;
+      -webkit-transition: transform 0.12s; transition: transform 0.12s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .qty-btn:active { -webkit-transform: scale(0.88); transform: scale(0.88); }
+    .btn-add   { background: var(--green-wa); color: #fff; }
+    .btn-minus { background: var(--cream-dark); color: var(--brown-mid); }
+    .qty-num { font-size: 0.9rem; font-weight: 700; color: var(--brown); min-width: 18px; text-align: center; }
+
+    /* TACOS TABLE */
+    .tacos-wrap { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 5px rgba(0,0,0,0.055); }
+    .tacos-table { width: 100%; border-collapse: collapse; }
+    .tacos-table thead tr { background: var(--brown); }
+    .tacos-table th { color: var(--cream); padding: 9px 10px; font-size: 0.75rem; font-weight: 600; text-align: center; }
+    .tacos-table th:first-child { text-align: left; }
+    .tacos-table td { padding: 10px 10px; font-size: 0.83rem; border-bottom: 1px solid var(--cream-dark); vertical-align: middle; }
+    .tacos-table td:first-child { color: var(--brown); font-weight: 500; }
+    .tacos-table td:not(:first-child) { text-align: center; }
+    .tacos-table tr:last-child td { border-bottom: none; }
+    .tacos-table tr:nth-child(even) td { background: var(--cream); }
+    .taco-cell { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; gap: 5px; }
+    .taco-price { font-weight: 700; color: var(--price); font-size: 0.8rem; }
+    .taco-add {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--green-wa); color: #fff; border: none; cursor: pointer;
+      font-size: 1rem; font-weight: 700;
+      display: -webkit-inline-flex; display: inline-flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: center; justify-content: center;
+      -webkit-transition: transform 0.12s; transition: transform 0.12s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .taco-add:active { -webkit-transform: scale(0.88); transform: scale(0.88); }
+    .taco-qty-ctrl { display: -webkit-inline-flex; display: inline-flex; -webkit-align-items: center; align-items: center; gap: 4px; }
+    .taco-qty-btn {
+      width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer;
+      font-size: 0.95rem; font-weight: 700;
+      display: -webkit-inline-flex; display: inline-flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: center; justify-content: center;
+      font-family: 'Poppins', sans-serif;
+      -webkit-appearance: none; appearance: none;
+    }
+    .taco-btn-add   { background: var(--green-wa); color: #fff; }
+    .taco-btn-minus { background: var(--cream-dark); color: var(--brown-mid); }
+    .taco-num { font-size: 0.85rem; font-weight: 700; color: var(--brown); min-width: 16px; text-align: center; }
+
+    /* CART BAR */
+    .cart-btn-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      /* Respect iPhone home indicator */
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: -webkit-linear-gradient(bottom, var(--cream) 65%, transparent);
+      background: linear-gradient(to top, var(--cream) 65%, transparent);
+      z-index: 200;
+      display: none;
+    }
+    .cart-btn {
+      width: 100%; background: var(--green-wa); color: white; border: none; padding: 15px; border-radius: 16px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: space-between; justify-content: space-between;
+      font-family: 'Poppins', sans-serif;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.45);
+      -webkit-appearance: none; appearance: none;
+    }
+    .cart-btn:active { -webkit-transform: scale(0.97); transform: scale(0.97); }
+    .cart-btn-left { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; gap: 9px; }
+    .cart-badge { background: rgba(255,255,255,0.25); border-radius: 12px; padding: 2px 9px; font-size: 0.85rem; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 300;
+      display: none;
+      -webkit-align-items: flex-end;
+      align-items: flex-end;
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+    .modal-overlay.open { display: -webkit-flex; display: flex; }
+    .modal {
+      background: var(--cream);
+      width: 100%;
+      max-height: 88vh;
+      border-radius: 26px 26px 0 0;
+      padding: 20px 18px calc(44px + env(safe-area-inset-bottom));
+      position: relative;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-animation: slideUp 0.28s ease;
+      animation: slideUp 0.28s ease;
+      overflow: hidden;
+    }
+    @-webkit-keyframes slideUp { from { -webkit-transform: translateY(100%); transform: translateY(100%); } to { -webkit-transform: translateY(0); transform: translateY(0); } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle { width: 42px; height: 5px; background: var(--cream-dark); border-radius: 3px; margin: 0 auto 14px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--brown); margin-bottom: 14px; text-align: center; -webkit-flex-shrink: 0; flex-shrink: 0; }
+    .close-btn {
+      position: absolute; top: 16px; right: 16px; background: var(--cream-dark); border: none;
+      width: 30px; height: 30px; border-radius: 50%; font-size: 0.95rem; cursor: pointer;
+      color: var(--brown-mid);
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: center; justify-content: center;
+      -webkit-appearance: none; appearance: none;
+    }
+    .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; -webkit-flex: 1; flex: 1; padding-right: 2px; }
+
+    /* CART ITEMS IN MODAL */
+    .cart-item-row { background: var(--white); border-radius: 11px; padding: 11px 13px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+    .cart-item-info { -webkit-flex: 1; flex: 1; }
+    .cart-item-name { font-size: 0.85rem; font-weight: 600; color: var(--brown); }
+    .cart-item-sub { font-size: 0.75rem; color: var(--price); font-weight: 700; margin-top: 2px; }
+    .cart-item-qty { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; gap: 6px; margin-left: 10px; }
+    .cq-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: none; cursor: pointer;
+      font-size: 1rem; font-weight: 700;
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: center; justify-content: center;
+      -webkit-transition: transform 0.1s; transition: transform 0.1s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .cq-btn:active { -webkit-transform: scale(0.85); transform: scale(0.85); }
+    .cq-plus  { background: var(--green-wa); color: #fff; }
+    .cq-minus { background: var(--cream-dark); color: var(--brown-mid); }
+    .cq-num { font-size: 0.88rem; font-weight: 700; min-width: 18px; text-align: center; color: var(--brown); }
+    .cart-empty { text-align: center; padding: 30px 0; color: var(--brown-light); font-size: 0.9rem; }
+
+    /* FORM — font-size >= 16px on inputs prevents iOS auto-zoom */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--brown-mid); margin-bottom: 6px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--cream-dark); border-radius: 11px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px; /* Must be >= 16px to prevent iOS zoom */
+      background: var(--white); color: var(--brown); outline: none;
+      -webkit-transition: border-color 0.2s; transition: border-color 0.2s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--brown-light); }
+    .form-group textarea { min-height: 80px; resize: none; }
+    .order-summary { background: var(--cream-dark); border-radius: 10px; padding: 10px 13px; margin-bottom: 14px; }
+    .summary-total { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; font-size: 0.92rem; font-weight: 700; color: var(--brown); padding-top: 4px; }
+    .summary-total span:last-child { color: var(--price); }
+    .divider { height: 1px; background: var(--cream-dark); margin: 12px 0; }
+
+    /* SEND BTN */
+    .send-btn {
+      width: 100%; background: var(--green-wa); color: white; border: none; padding: 14px; border-radius: 14px;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: center; justify-content: center;
+      gap: 8px;
+      font-family: 'Poppins', sans-serif;
+      box-shadow: 0 4px 15px rgba(37,211,102,0.4);
+      -webkit-flex-shrink: 0; flex-shrink: 0;
+      margin-top: 10px;
+      -webkit-transition: background 0.2s; transition: background 0.2s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .send-btn:disabled { background: #bbb; box-shadow: none; cursor: not-allowed; }
+    .send-btn.sending { background: #1a9e50; box-shadow: none; pointer-events: none; }
+    @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); transform: rotate(360deg); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; -webkit-animation: spin 0.7s linear infinite; animation: spin 0.7s linear infinite; -webkit-flex-shrink: 0; flex-shrink: 0; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 100px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: var(--brown); color: var(--cream); padding: 11px 22px; border-radius: 22px; font-size: 0.83rem; font-weight: 500; z-index: 400; opacity: 0; -webkit-transition: opacity 0.3s; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+    .toast.show { opacity: 1; }
+    footer { text-align: center; padding: 18px 20px 8px; font-size: 0.72rem; color: var(--brown-light); }
+
+    /* CONFIRMATION SCREEN */
+    .confirm-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--cream);
+      z-index: 500;
+      display: none;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: flex-start;
+      justify-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 40px 20px calc(40px + env(safe-area-inset-bottom));
+      -webkit-animation: fadeIn 0.3s ease;
+      animation: fadeIn 0.3s ease;
+    }
+    .confirm-overlay.show { display: -webkit-flex; display: flex; }
+    @-webkit-keyframes fadeIn { from { opacity: 0; -webkit-transform: scale(0.97); transform: scale(0.97); } to { opacity: 1; -webkit-transform: scale(1); transform: scale(1); } }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+    .confirm-check {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: var(--green-wa);
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: center; justify-content: center;
+      margin-bottom: 18px;
+      -webkit-animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) 0.1s both;
+      animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) 0.1s both;
+    }
+    @-webkit-keyframes popIn { from { -webkit-transform: scale(0); transform: scale(0); } to { -webkit-transform: scale(1); transform: scale(1); } }
+    @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+    .confirm-check svg { width: 40px; height: 40px; }
+    .confirm-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--brown); margin-bottom: 6px; text-align: center; }
+    .confirm-sub { font-size: 0.85rem; color: var(--brown-light); margin-bottom: 24px; text-align: center; }
+    .confirm-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 18px 16px;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      margin-bottom: 16px;
+    }
+    .confirm-card-title { font-size: 0.78rem; font-weight: 700; color: var(--brown-mid); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+    .confirm-row { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: center; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--cream-dark); font-size: 0.86rem; }
+    .confirm-row:last-child { border-bottom: none; }
+    .confirm-row-name { color: var(--brown); font-weight: 500; -webkit-flex: 1; flex: 1; }
+    .confirm-row-price { color: var(--price); font-weight: 700; margin-left: 10px; }
+    .confirm-total { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; font-size: 1rem; font-weight: 700; color: var(--brown); margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--cream-dark); }
+    .confirm-total span:last-child { color: var(--price); }
+    .confirm-note { font-size: 0.82rem; color: var(--brown-mid); background: #FFF3EC; border-left: 3px solid var(--price); padding: 10px 13px; border-radius: 8px; width: 100%; max-width: 420px; margin-bottom: 24px; }
+    .new-order-btn {
+      width: 100%; max-width: 420px;
+      background: var(--brown);
+      color: var(--cream); border: none;
+      padding: 15px; border-radius: 14px;
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer; font-family: 'Poppins', sans-serif;
+      -webkit-appearance: none; appearance: none;
+    }
+    .new-order-btn:active { -webkit-transform: scale(0.97); transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-ring">🍽️</div>
+  <h1>MAISON <span>CHEF</span></h1>
+  <p>Lot Breija, Rue Marjane — El Jadida</p>
+  <div class="table-badge" id="tableBadge"></div>
+</header>
+
+<!-- NAV -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="goTo('sandwichs',this)">🥪 Sandwichs</button>
+  <button class="nav-tab" onclick="goTo('tacos',this)">🌮 Tacos</button>
+  <button class="nav-tab" onclick="goTo('pasticcio',this)">🥘 Pasticcio</button>
+  <button class="nav-tab" onclick="goTo('me9ila',this)">🍳 Me9ila</button>
+  <button class="nav-tab" onclick="goTo('omelette',this)">🥚 Omelette</button>
+  <button class="nav-tab" onclick="goTo('plats',this)">🍝 Nos Plats</button>
+  <button class="nav-tab" onclick="goTo('boissons',this)">🥤 Boissons</button>
+</div>
+
+<!-- ══ SANDWICHS ══ -->
+<div class="section" id="sandwichs">
+  <div class="section-title">🥪 Sandwichs</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-sw1"><div class="item-info"><div class="item-name">Sandwich Thon</div><div class="item-price">30 dhs</div></div><div class="qty-ctrl" id="ctrl-sw1"><button class="qty-btn btn-add" onclick="addItem('sw1')">+</button></div></div>
+    <div class="menu-item" id="item-sw2"><div class="item-info"><div class="item-name">Sandwich Poulet</div><div class="item-price">30 dhs</div></div><div class="qty-ctrl" id="ctrl-sw2"><button class="qty-btn btn-add" onclick="addItem('sw2')">+</button></div></div>
+    <div class="menu-item" id="item-sw3"><div class="item-info"><div class="item-name">Sandwich Viande Hachée</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-sw3"><button class="qty-btn btn-add" onclick="addItem('sw3')">+</button></div></div>
+    <div class="menu-item" id="item-sw4"><div class="item-info"><div class="item-name">Sandwich Foie de Poulet</div><div class="item-price">30 dhs</div></div><div class="qty-ctrl" id="ctrl-sw4"><button class="qty-btn btn-add" onclick="addItem('sw4')">+</button></div></div>
+    <div class="menu-item" id="item-sw5"><div class="item-info"><div class="item-name">Sandwich Mixte</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-sw5"><button class="qty-btn btn-add" onclick="addItem('sw5')">+</button></div></div>
+    <div class="menu-item" id="item-sw6"><div class="item-info"><div class="item-name">Sandwich Poulpe</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-sw6"><button class="qty-btn btn-add" onclick="addItem('sw6')">+</button></div></div>
+  </div>
+</div>
+
+<!-- ══ TACOS ══ -->
+<div class="section" id="tacos">
+  <div class="section-title">🌮 Tacos</div>
+  <div class="tacos-wrap">
+    <table class="tacos-table">
+      <thead><tr><th>Plat</th><th>Normal</th><th>Gratiné</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Tacos Poulet</td>
+          <td><div class="taco-cell"><span class="taco-price">30 dhs</span><div id="tctrl-tc1n"><button class="taco-add" onclick="addItem('tc1n')">+</button></div></div></td>
+          <td><div class="taco-cell"><span class="taco-price">40 dhs</span><div id="tctrl-tc1g"><button class="taco-add" onclick="addItem('tc1g')">+</button></div></div></td>
+        </tr>
+        <tr>
+          <td>Tacos Merguez</td>
+          <td><div class="taco-cell"><span class="taco-price">30 dhs</span><div id="tctrl-tc2n"><button class="taco-add" onclick="addItem('tc2n')">+</button></div></div></td>
+          <td><div class="taco-cell"><span class="taco-price">40 dhs</span><div id="tctrl-tc2g"><button class="taco-add" onclick="addItem('tc2g')">+</button></div></div></td>
+        </tr>
+        <tr>
+          <td>Tacos Nuggets</td>
+          <td><div class="taco-cell"><span class="taco-price">35 dhs</span><div id="tctrl-tc3n"><button class="taco-add" onclick="addItem('tc3n')">+</button></div></div></td>
+          <td><div class="taco-cell"><span class="taco-price">40 dhs</span><div id="tctrl-tc3g"><button class="taco-add" onclick="addItem('tc3g')">+</button></div></div></td>
+        </tr>
+        <tr>
+          <td>Tacos Viande Hachée</td>
+          <td><div class="taco-cell"><span class="taco-price">40 dhs</span><div id="tctrl-tc4n"><button class="taco-add" onclick="addItem('tc4n')">+</button></div></div></td>
+          <td><div class="taco-cell"><span class="taco-price">45 dhs</span><div id="tctrl-tc4g"><button class="taco-add" onclick="addItem('tc4g')">+</button></div></div></td>
+        </tr>
+        <tr>
+          <td>Tacos Mixte</td>
+          <td><div class="taco-cell"><span class="taco-price">45 dhs</span><div id="tctrl-tc5n"><button class="taco-add" onclick="addItem('tc5n')">+</button></div></div></td>
+          <td><div class="taco-cell"><span class="taco-price">50 dhs</span><div id="tctrl-tc5g"><button class="taco-add" onclick="addItem('tc5g')">+</button></div></div></td>
+        </tr>
+        <tr>
+          <td>Tacos Fruit de Mer</td>
+          <td><div class="taco-cell"><span class="taco-price">40 dhs</span><div id="tctrl-tc6n"><button class="taco-add" onclick="addItem('tc6n')">+</button></div></div></td>
+          <td><div class="taco-cell"><span class="taco-price">45 dhs</span><div id="tctrl-tc6g"><button class="taco-add" onclick="addItem('tc6g')">+</button></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ PASTICCIO ══ -->
+<div class="section" id="pasticcio">
+  <div class="section-title">🥘 Pasticcio</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-ps1"><div class="item-info"><div class="item-name">Pasticcio Poulet</div><div class="item-price">30 dhs</div></div><div class="qty-ctrl" id="ctrl-ps1"><button class="qty-btn btn-add" onclick="addItem('ps1')">+</button></div></div>
+    <div class="menu-item" id="item-ps2"><div class="item-info"><div class="item-name">Pasticcio Viande Hachée</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-ps2"><button class="qty-btn btn-add" onclick="addItem('ps2')">+</button></div></div>
+    <div class="menu-item" id="item-ps3"><div class="item-info"><div class="item-name">Pasticcio Dinde Fumée</div><div class="item-price">30 dhs</div></div><div class="qty-ctrl" id="ctrl-ps3"><button class="qty-btn btn-add" onclick="addItem('ps3')">+</button></div></div>
+    <div class="menu-item" id="item-ps4"><div class="item-info"><div class="item-name">Pasticcio Mixte</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-ps4"><button class="qty-btn btn-add" onclick="addItem('ps4')">+</button></div></div>
+    <div class="menu-item" id="item-ps5"><div class="item-info"><div class="item-name">Pasticcio Fruits de Mer</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-ps5"><button class="qty-btn btn-add" onclick="addItem('ps5')">+</button></div></div>
+    <div class="menu-item" id="item-ps6"><div class="item-info"><div class="item-name">Pasticcio Foie de Poulet</div><div class="item-price">30 dhs</div></div><div class="qty-ctrl" id="ctrl-ps6"><button class="qty-btn btn-add" onclick="addItem('ps6')">+</button></div></div>
+  </div>
+</div>
+
+<!-- ══ ME9ILA ══ -->
+<div class="section" id="me9ila">
+  <div class="section-title">🍳 Me9ila</div>
+  <div class="sub-title">🍅 Sous Tomate</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-mt1"><div class="item-info"><div class="item-name">Crevette</div><div class="item-price">23 dhs</div></div><div class="qty-ctrl" id="ctrl-mt1"><button class="qty-btn btn-add" onclick="addItem('mt1')">+</button></div></div>
+    <div class="menu-item" id="item-mt2"><div class="item-info"><div class="item-name">Calamar</div><div class="item-price">23 dhs</div></div><div class="qty-ctrl" id="ctrl-mt2"><button class="qty-btn btn-add" onclick="addItem('mt2')">+</button></div></div>
+    <div class="menu-item" id="item-mt3"><div class="item-info"><div class="item-name">Poulpé</div><div class="item-price">23 dhs</div></div><div class="qty-ctrl" id="ctrl-mt3"><button class="qty-btn btn-add" onclick="addItem('mt3')">+</button></div></div>
+    <div class="menu-item" id="item-mt4"><div class="item-info"><div class="item-name">Moules</div><div class="item-price">23 dhs</div></div><div class="qty-ctrl" id="ctrl-mt4"><button class="qty-btn btn-add" onclick="addItem('mt4')">+</button></div></div>
+    <div class="menu-item" id="item-mt5"><div class="item-info"><div class="item-name">Mixte</div><div class="item-price">28 dhs</div></div><div class="qty-ctrl" id="ctrl-mt5"><button class="qty-btn btn-add" onclick="addItem('mt5')">+</button></div></div>
+    <div class="menu-item" id="item-mt6"><div class="item-info"><div class="item-name">Viande Hachée</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mt6"><button class="qty-btn btn-add" onclick="addItem('mt6')">+</button></div></div>
+    <div class="menu-item" id="item-mt7"><div class="item-info"><div class="item-name">B.M</div><div class="item-price">15 dhs</div></div><div class="qty-ctrl" id="ctrl-mt7"><button class="qty-btn btn-add" onclick="addItem('mt7')">+</button></div></div>
+    <div class="menu-item" id="item-mt8"><div class="item-info"><div class="item-name">Foie de Poulet</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mt8"><button class="qty-btn btn-add" onclick="addItem('mt8')">+</button></div></div>
+    <div class="menu-item" id="item-mt9"><div class="item-info"><div class="item-name">Dinde</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mt9"><button class="qty-btn btn-add" onclick="addItem('mt9')">+</button></div></div>
+    <div class="menu-item" id="item-mt10"><div class="item-info"><div class="item-name">Maison Chef ⭐</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-mt10"><button class="qty-btn btn-add" onclick="addItem('mt10')">+</button></div></div>
+  </div>
+  <div class="sub-title">🧀 Sous Fromage</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-mf1"><div class="item-info"><div class="item-name">Crevette</div><div class="item-price">25 dhs</div></div><div class="qty-ctrl" id="ctrl-mf1"><button class="qty-btn btn-add" onclick="addItem('mf1')">+</button></div></div>
+    <div class="menu-item" id="item-mf2"><div class="item-info"><div class="item-name">Calamar</div><div class="item-price">25 dhs</div></div><div class="qty-ctrl" id="ctrl-mf2"><button class="qty-btn btn-add" onclick="addItem('mf2')">+</button></div></div>
+    <div class="menu-item" id="item-mf3"><div class="item-info"><div class="item-name">Poulpé</div><div class="item-price">25 dhs</div></div><div class="qty-ctrl" id="ctrl-mf3"><button class="qty-btn btn-add" onclick="addItem('mf3')">+</button></div></div>
+    <div class="menu-item" id="item-mf4"><div class="item-info"><div class="item-name">Viande Hachée</div><div class="item-price">23 dhs</div></div><div class="qty-ctrl" id="ctrl-mf4"><button class="qty-btn btn-add" onclick="addItem('mf4')">+</button></div></div>
+    <div class="menu-item" id="item-mf5"><div class="item-info"><div class="item-name">Dinde</div><div class="item-price">23 dhs</div></div><div class="qty-ctrl" id="ctrl-mf5"><button class="qty-btn btn-add" onclick="addItem('mf5')">+</button></div></div>
+    <div class="menu-item" id="item-mf6"><div class="item-info"><div class="item-name">Maison Chef ⭐</div><div class="item-price">30 dhs</div></div><div class="qty-ctrl" id="ctrl-mf6"><button class="qty-btn btn-add" onclick="addItem('mf6')">+</button></div></div>
+  </div>
+</div>
+
+<!-- ══ OMELETTE ══ -->
+<div class="section" id="omelette">
+  <div class="section-title">🥚 Omelette</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-om1"><div class="item-info"><div class="item-name">Omelette Normal</div><div class="item-price">08 dhs</div></div><div class="qty-ctrl" id="ctrl-om1"><button class="qty-btn btn-add" onclick="addItem('om1')">+</button></div></div>
+    <div class="menu-item" id="item-om2"><div class="item-info"><div class="item-name">Omelette Luncheon</div><div class="item-price">10 dhs</div></div><div class="qty-ctrl" id="ctrl-om2"><button class="qty-btn btn-add" onclick="addItem('om2')">+</button></div></div>
+    <div class="menu-item" id="item-om3"><div class="item-info"><div class="item-name">Omelette Fromage Rouge</div><div class="item-price">13 dhs</div></div><div class="qty-ctrl" id="ctrl-om3"><button class="qty-btn btn-add" onclick="addItem('om3')">+</button></div></div>
+    <div class="menu-item" id="item-om4"><div class="item-info"><div class="item-name">Omelette Dinde Fumée</div><div class="item-price">13 dhs</div></div><div class="qty-ctrl" id="ctrl-om4"><button class="qty-btn btn-add" onclick="addItem('om4')">+</button></div></div>
+    <div class="menu-item" id="item-om5"><div class="item-info"><div class="item-name">Omelette Champignons</div><div class="item-price">15 dhs</div></div><div class="qty-ctrl" id="ctrl-om5"><button class="qty-btn btn-add" onclick="addItem('om5')">+</button></div></div>
+    <div class="menu-item" id="item-om6"><div class="item-info"><div class="item-name">Omelette B.M</div><div class="item-price">15 dhs</div></div><div class="qty-ctrl" id="ctrl-om6"><button class="qty-btn btn-add" onclick="addItem('om6')">+</button></div></div>
+    <div class="menu-item" id="item-om7"><div class="item-info"><div class="item-name">Omelette Foie de Poulet</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-om7"><button class="qty-btn btn-add" onclick="addItem('om7')">+</button></div></div>
+    <div class="menu-item" id="item-om8"><div class="item-info"><div class="item-name">Omelette Dinde</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-om8"><button class="qty-btn btn-add" onclick="addItem('om8')">+</button></div></div>
+    <div class="menu-item" id="item-om9"><div class="item-info"><div class="item-name">Omelette Moules</div><div class="item-price">23 dhs</div></div><div class="qty-ctrl" id="ctrl-om9"><button class="qty-btn btn-add" onclick="addItem('om9')">+</button></div></div>
+    <div class="menu-item" id="item-om10"><div class="item-info"><div class="item-name">Omelette Mixte</div><div class="item-price">28 dhs</div></div><div class="qty-ctrl" id="ctrl-om10"><button class="qty-btn btn-add" onclick="addItem('om10')">+</button></div></div>
+  </div>
+</div>
+
+<!-- ══ NOS PLATS ══ -->
+<div class="section" id="plats">
+  <div class="section-title">🍝 Nos Plats</div>
+  <div class="sub-title">🍝 Spaghetti</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-sp1"><div class="item-info"><div class="item-name">Spaghetti Bolognaise</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-sp1"><button class="qty-btn btn-add" onclick="addItem('sp1')">+</button></div></div>
+    <div class="menu-item" id="item-sp2"><div class="item-info"><div class="item-name">Spaghetti Carbonara</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-sp2"><button class="qty-btn btn-add" onclick="addItem('sp2')">+</button></div></div>
+    <div class="menu-item" id="item-sp3"><div class="item-info"><div class="item-name">Spaghetti Thon</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-sp3"><button class="qty-btn btn-add" onclick="addItem('sp3')">+</button></div></div>
+    <div class="menu-item" id="item-sp4"><div class="item-info"><div class="item-name">Spaghetti Poulet &amp; Champignons</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-sp4"><button class="qty-btn btn-add" onclick="addItem('sp4')">+</button></div></div>
+    <div class="menu-item" id="item-sp5"><div class="item-info"><div class="item-name">Spaghetti Fruits de Mer</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-sp5"><button class="qty-btn btn-add" onclick="addItem('sp5')">+</button></div></div>
+    <div class="menu-item" id="item-sp6"><div class="item-info"><div class="item-name">Spaghetti Sauce Fromage</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-sp6"><button class="qty-btn btn-add" onclick="addItem('sp6')">+</button></div></div>
+  </div>
+  <div class="sub-title">🎀 Farfalle</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-ff1"><div class="item-info"><div class="item-name">Farfalle Bolognaise</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-ff1"><button class="qty-btn btn-add" onclick="addItem('ff1')">+</button></div></div>
+    <div class="menu-item" id="item-ff2"><div class="item-info"><div class="item-name">Farfalle Carbonara</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-ff2"><button class="qty-btn btn-add" onclick="addItem('ff2')">+</button></div></div>
+    <div class="menu-item" id="item-ff3"><div class="item-info"><div class="item-name">Farfalle Thon</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-ff3"><button class="qty-btn btn-add" onclick="addItem('ff3')">+</button></div></div>
+    <div class="menu-item" id="item-ff4"><div class="item-info"><div class="item-name">Farfalle Poulet &amp; Champignons</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-ff4"><button class="qty-btn btn-add" onclick="addItem('ff4')">+</button></div></div>
+    <div class="menu-item" id="item-ff5"><div class="item-info"><div class="item-name">Farfalle Fruits de Mer</div><div class="item-price">40 dhs</div></div><div class="qty-ctrl" id="ctrl-ff5"><button class="qty-btn btn-add" onclick="addItem('ff5')">+</button></div></div>
+    <div class="menu-item" id="item-ff6"><div class="item-info"><div class="item-name">Farfalle Sauce Fromage</div><div class="item-price">35 dhs</div></div><div class="qty-ctrl" id="ctrl-ff6"><button class="qty-btn btn-add" onclick="addItem('ff6')">+</button></div></div>
+  </div>
+  <div class="sub-title">📦 Box</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-bx1"><div class="item-info"><div class="item-name">Frites + Nuggets + Fromage + Sauces</div><div class="item-price">25 dhs</div></div><div class="qty-ctrl" id="ctrl-bx1"><button class="qty-btn btn-add" onclick="addItem('bx1')">+</button></div></div>
+    <div class="menu-item" id="item-bx2"><div class="item-info"><div class="item-name">Riz + Nuggets + Fromage + Sauces</div><div class="item-price">30 dhs</div></div><div class="qty-ctrl" id="ctrl-bx2"><button class="qty-btn btn-add" onclick="addItem('bx2')">+</button></div></div>
+  </div>
+</div>
+
+<!-- ══ BOISSONS ══ -->
+<div class="section" id="boissons">
+  <div class="section-title">🥤 Jus &amp; Cocktails</div>
+  <div class="sub-title">🍊 Jus</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-ju1"><div class="item-info"><div class="item-name">Jus de Citron</div><div class="item-price">15 dhs</div></div><div class="qty-ctrl" id="ctrl-ju1"><button class="qty-btn btn-add" onclick="addItem('ju1')">+</button></div></div>
+    <div class="menu-item" id="item-ju2"><div class="item-info"><div class="item-name">Jus d'Orange</div><div class="item-price">15 dhs</div></div><div class="qty-ctrl" id="ctrl-ju2"><button class="qty-btn btn-add" onclick="addItem('ju2')">+</button></div></div>
+    <div class="menu-item" id="item-ju3"><div class="item-info"><div class="item-name">Jus de Pomme</div><div class="item-price">15 dhs</div></div><div class="qty-ctrl" id="ctrl-ju3"><button class="qty-btn btn-add" onclick="addItem('ju3')">+</button></div></div>
+    <div class="menu-item" id="item-ju4"><div class="item-info"><div class="item-name">Jus de Banane</div><div class="item-price">15 dhs</div></div><div class="qty-ctrl" id="ctrl-ju4"><button class="qty-btn btn-add" onclick="addItem('ju4')">+</button></div></div>
+    <div class="menu-item" id="item-ju5"><div class="item-info"><div class="item-name">Jus d'Avocat</div><div class="item-price">18 dhs</div></div><div class="qty-ctrl" id="ctrl-ju5"><button class="qty-btn btn-add" onclick="addItem('ju5')">+</button></div></div>
+    <div class="menu-item" id="item-ju6"><div class="item-info"><div class="item-name">Jus de Mangue</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-ju6"><button class="qty-btn btn-add" onclick="addItem('ju6')">+</button></div></div>
+    <div class="menu-item" id="item-ju7"><div class="item-info"><div class="item-name">Jus de Pêche</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-ju7"><button class="qty-btn btn-add" onclick="addItem('ju7')">+</button></div></div>
+    <div class="menu-item" id="item-ju8"><div class="item-info"><div class="item-name">Jus de Fraise</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-ju8"><button class="qty-btn btn-add" onclick="addItem('ju8')">+</button></div></div>
+    <div class="menu-item" id="item-ju9"><div class="item-info"><div class="item-name">Jus de Kiwi</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-ju9"><button class="qty-btn btn-add" onclick="addItem('ju9')">+</button></div></div>
+    <div class="menu-item" id="item-ju10"><div class="item-info"><div class="item-name">Jus de Panaché</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-ju10"><button class="qty-btn btn-add" onclick="addItem('ju10')">+</button></div></div>
+    <div class="menu-item" id="item-ju11"><div class="item-info"><div class="item-name">Jus d'Ananas</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-ju11"><button class="qty-btn btn-add" onclick="addItem('ju11')">+</button></div></div>
+    <div class="menu-item" id="item-ju12"><div class="item-info"><div class="item-name">Jus Papaya</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-ju12"><button class="qty-btn btn-add" onclick="addItem('ju12')">+</button></div></div>
+    <div class="menu-item" id="item-ju13"><div class="item-info"><div class="item-name">Jus d'Avocat aux Fruits Secs</div><div class="item-price">25 dhs</div></div><div class="qty-ctrl" id="ctrl-ju13"><button class="qty-btn btn-add" onclick="addItem('ju13')">+</button></div></div>
+  </div>
+  <div class="sub-title">🍹 Mojito</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-mo1"><div class="item-info"><div class="item-name">Mojito Citron</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mo1"><button class="qty-btn btn-add" onclick="addItem('mo1')">+</button></div></div>
+    <div class="menu-item" id="item-mo2"><div class="item-info"><div class="item-name">Mojito Menthe</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mo2"><button class="qty-btn btn-add" onclick="addItem('mo2')">+</button></div></div>
+    <div class="menu-item" id="item-mo3"><div class="item-info"><div class="item-name">Mojito Mangue</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mo3"><button class="qty-btn btn-add" onclick="addItem('mo3')">+</button></div></div>
+    <div class="menu-item" id="item-mo4"><div class="item-info"><div class="item-name">Mojito Frais</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mo4"><button class="qty-btn btn-add" onclick="addItem('mo4')">+</button></div></div>
+    <div class="menu-item" id="item-mo5"><div class="item-info"><div class="item-name">Mojito Bleu Berry</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mo5"><button class="qty-btn btn-add" onclick="addItem('mo5')">+</button></div></div>
+    <div class="menu-item" id="item-mo6"><div class="item-info"><div class="item-name">Mojito Ananas</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mo6"><button class="qty-btn btn-add" onclick="addItem('mo6')">+</button></div></div>
+    <div class="menu-item" id="item-mo7"><div class="item-info"><div class="item-name">Mojito Coco</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mo7"><button class="qty-btn btn-add" onclick="addItem('mo7')">+</button></div></div>
+    <div class="menu-item" id="item-mo8"><div class="item-info"><div class="item-name">Mojito Framboise</div><div class="item-price">20 dhs</div></div><div class="qty-ctrl" id="ctrl-mo8"><button class="qty-btn btn-add" onclick="addItem('mo8')">+</button></div></div>
+  </div>
+  <div class="sub-title">☕ Boissons Chaudes</div>
+  <div class="items-grid">
+    <div class="menu-item" id="item-ch1"><div class="item-info"><div class="item-name">Café Noir</div><div class="item-price">07 dhs</div></div><div class="qty-ctrl" id="ctrl-ch1"><button class="qty-btn btn-add" onclick="addItem('ch1')">+</button></div></div>
+    <div class="menu-item" id="item-ch2"><div class="item-info"><div class="item-name">Café Crème</div><div class="item-price">06 dhs</div></div><div class="qty-ctrl" id="ctrl-ch2"><button class="qty-btn btn-add" onclick="addItem('ch2')">+</button></div></div>
+    <div class="menu-item" id="item-ch3"><div class="item-info"><div class="item-name">Café Américain</div><div class="item-price">07 dhs</div></div><div class="qty-ctrl" id="ctrl-ch3"><button class="qty-btn btn-add" onclick="addItem('ch3')">+</button></div></div>
+    <div class="menu-item" id="item-ch4"><div class="item-info"><div class="item-name">Cappuccino</div><div class="item-price">10 dhs</div></div><div class="qty-ctrl" id="ctrl-ch4"><button class="qty-btn btn-add" onclick="addItem('ch4')">+</button></div></div>
+    <div class="menu-item" id="item-ch5"><div class="item-info"><div class="item-name">Lait Chaud</div><div class="item-price">06 dhs</div></div><div class="qty-ctrl" id="ctrl-ch5"><button class="qty-btn btn-add" onclick="addItem('ch5')">+</button></div></div>
+    <div class="menu-item" id="item-ch6"><div class="item-info"><div class="item-name">Chocolat Chaud</div><div class="item-price">07 dhs</div></div><div class="qty-ctrl" id="ctrl-ch6"><button class="qty-btn btn-add" onclick="addItem('ch6')">+</button></div></div>
+    <div class="menu-item" id="item-ch7"><div class="item-info"><div class="item-name">Thé Chamali</div><div class="item-price">06 dhs</div></div><div class="qty-ctrl" id="ctrl-ch7"><button class="qty-btn btn-add" onclick="addItem('ch7')">+</button></div></div>
+    <div class="menu-item" id="item-ch8"><div class="item-info"><div class="item-name">Thé Noir</div><div class="item-price">04 dhs</div></div><div class="qty-ctrl" id="ctrl-ch8"><button class="qty-btn btn-add" onclick="addItem('ch8')">+</button></div></div>
+  </div>
+</div>
+
+<footer>© Maison Chef — El Jadida</footer>
+
+<!-- CART BAR -->
+<div class="cart-btn-wrap" id="cartBar">
+  <button class="cart-btn" onclick="openModal()">
+    <div class="cart-btn-left">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path fill="white" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path fill="white" d="M12 0C5.373 0 0 5.373 0 12c0 2.123.556 4.116 1.528 5.845L.057 23.04a.75.75 0 00.918.924l5.293-1.386A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.92 0-3.726-.487-5.3-1.342l-.38-.214-3.937 1.031 1.048-3.837-.221-.394A10.02 10.02 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Voir ma commande
+      <span class="cart-badge" id="cartBadge">0</span>
+    </div>
+    <span id="cartTotalDisp" style="font-weight:700;font-size:0.9rem;">0 dhs</span>
+  </button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <h2>🛒 Ma Commande</h2>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>🪑 Numéro de table</label>
+        <input type="number" id="tableInput" placeholder="Ex : 3" min="1" max="99"/>
+      </div>
+      <div class="divider"></div>
+      <div id="cartItemsList"></div>
+      <div class="order-summary">
+        <div class="summary-total"><span>Total estimé</span><span id="summaryTotal">0 dhs</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-group">
+        <label>📝 Remarques / Instructions spéciales</label>
+        <textarea id="remarques" placeholder="Ex : sans fromage, bien cuit, sans piment, sauce à part, allergie..."></textarea>
+      </div>
+    </div>
+    <button class="send-btn" id="sendBtn" onclick="sendWhatsApp()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path fill="white" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path fill="white" d="M12 0C5.373 0 0 5.373 0 12c0 2.123.556 4.116 1.528 5.845L.057 23.04a.75.75 0 00.918.924l5.293-1.386A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.92 0-3.726-.487-5.3-1.342l-.38-.214-3.937 1.031 1.048-3.837-.221-.394A10.02 10.02 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Envoyer via WhatsApp
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Commande envoyée !</div>
+
+<!-- CONFIRMATION SCREEN -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-check">
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </div>
+  <div class="confirm-title">Commande envoyée !</div>
+  <div class="confirm-sub" id="confirmSub">Table N° — · ✓ WhatsApp notifié</div>
+  <div class="confirm-card" id="confirmCard"></div>
+  <div class="confirm-note" id="confirmNote" style="display:none"></div>
+  <button class="new-order-btn" onclick="resetOrder()">🍽️ Nouvelle commande</button>
+</div>
+
+<!-- Hidden WhatsApp link — used to open WA from direct user tap (iOS requires anchor, not window.open) -->
+<a id="waLink" href="#" target="_blank" rel="noopener" style="display:none"></a>
+
+<script>
+// ══════════════════════════════════════════
+// ⚙️  CONFIGURATION
+// ══════════════════════════════════════════
+var WA_NUMBER = '212653967851';
+
+// ══════════════════════════════════════════
+// REGISTRE CENTRAL DE TOUS LES ARTICLES
+// ══════════════════════════════════════════
+var ITEMS = {
+  // Sandwichs
+  sw1:{name:'Sandwich Thon',price:30}, sw2:{name:'Sandwich Poulet',price:30},
+  sw3:{name:'Sandwich Viande Hachée',price:35}, sw4:{name:'Sandwich Foie de Poulet',price:30},
+  sw5:{name:'Sandwich Mixte',price:40}, sw6:{name:'Sandwich Poulpe',price:35},
+  // Tacos
+  tc1n:{name:'Tacos Poulet Normal',price:30}, tc1g:{name:'Tacos Poulet Gratiné',price:40},
+  tc2n:{name:'Tacos Merguez Normal',price:30}, tc2g:{name:'Tacos Merguez Gratiné',price:40},
+  tc3n:{name:'Tacos Nuggets Normal',price:35}, tc3g:{name:'Tacos Nuggets Gratiné',price:40},
+  tc4n:{name:'Tacos Viande Hachée Normal',price:40}, tc4g:{name:'Tacos Viande Hachée Gratiné',price:45},
+  tc5n:{name:'Tacos Mixte Normal',price:45}, tc5g:{name:'Tacos Mixte Gratiné',price:50},
+  tc6n:{name:'Tacos Fruit de Mer Normal',price:40}, tc6g:{name:'Tacos Fruit de Mer Gratiné',price:45},
+  // Pasticcio
+  ps1:{name:'Pasticcio Poulet',price:30}, ps2:{name:'Pasticcio Viande Hachée',price:35},
+  ps3:{name:'Pasticcio Dinde Fumée',price:30}, ps4:{name:'Pasticcio Mixte',price:40},
+  ps5:{name:'Pasticcio Fruits de Mer',price:40}, ps6:{name:'Pasticcio Foie de Poulet',price:30},
+  // Me9ila Tomate
+  mt1:{name:'Me9ila Crevette (Tomate)',price:23}, mt2:{name:'Me9ila Calamar (Tomate)',price:23},
+  mt3:{name:'Me9ila Poulpé (Tomate)',price:23}, mt4:{name:'Me9ila Moules (Tomate)',price:23},
+  mt5:{name:'Me9ila Mixte (Tomate)',price:28}, mt6:{name:'Me9ila Viande Hachée (Tomate)',price:20},
+  mt7:{name:'Me9ila B.M (Tomate)',price:15}, mt8:{name:'Me9ila Foie de Poulet (Tomate)',price:20},
+  mt9:{name:'Me9ila Dinde (Tomate)',price:20}, mt10:{name:'Me9ila Maison Chef (Tomate)',price:35},
+  // Me9ila Fromage
+  mf1:{name:'Me9ila Crevette (Fromage)',price:25}, mf2:{name:'Me9ila Calamar (Fromage)',price:25},
+  mf3:{name:'Me9ila Poulpé (Fromage)',price:25}, mf4:{name:'Me9ila Viande Hachée (Fromage)',price:23},
+  mf5:{name:'Me9ila Dinde (Fromage)',price:23}, mf6:{name:'Me9ila Maison Chef (Fromage)',price:30},
+  // Omelette
+  om1:{name:'Omelette Normal',price:8}, om2:{name:'Omelette Luncheon',price:10},
+  om3:{name:'Omelette Fromage Rouge',price:13}, om4:{name:'Omelette Dinde Fumée',price:13},
+  om5:{name:'Omelette Champignons',price:15}, om6:{name:'Omelette B.M',price:15},
+  om7:{name:'Omelette Foie de Poulet',price:20}, om8:{name:'Omelette Dinde',price:20},
+  om9:{name:'Omelette Moules',price:23}, om10:{name:'Omelette Mixte',price:28},
+  // Spaghetti
+  sp1:{name:'Spaghetti Bolognaise',price:40}, sp2:{name:'Spaghetti Carbonara',price:35},
+  sp3:{name:'Spaghetti Thon',price:35}, sp4:{name:'Spaghetti Poulet & Champignons',price:40},
+  sp5:{name:'Spaghetti Fruits de Mer',price:40}, sp6:{name:'Spaghetti Sauce Fromage',price:35},
+  // Farfalle
+  ff1:{name:'Farfalle Bolognaise',price:40}, ff2:{name:'Farfalle Carbonara',price:35},
+  ff3:{name:'Farfalle Thon',price:35}, ff4:{name:'Farfalle Poulet & Champignons',price:40},
+  ff5:{name:'Farfalle Fruits de Mer',price:40}, ff6:{name:'Farfalle Sauce Fromage',price:35},
+  // Box
+  bx1:{name:'Box Frites Nuggets',price:25}, bx2:{name:'Box Riz Nuggets',price:30},
+  // Jus
+  ju1:{name:'Jus de Citron',price:15}, ju2:{name:"Jus d'Orange",price:15},
+  ju3:{name:'Jus de Pomme',price:15}, ju4:{name:'Jus de Banane',price:15},
+  ju5:{name:"Jus d'Avocat",price:18}, ju6:{name:'Jus de Mangue',price:20},
+  ju7:{name:'Jus de Pêche',price:20}, ju8:{name:'Jus de Fraise',price:20},
+  ju9:{name:'Jus de Kiwi',price:20}, ju10:{name:'Jus de Panaché',price:20},
+  ju11:{name:"Jus d'Ananas",price:20}, ju12:{name:'Jus Papaya',price:20},
+  ju13:{name:"Jus d'Avocat aux Fruits Secs",price:25},
+  // Mojito
+  mo1:{name:'Mojito Citron',price:20}, mo2:{name:'Mojito Menthe',price:20},
+  mo3:{name:'Mojito Mangue',price:20}, mo4:{name:'Mojito Frais',price:20},
+  mo5:{name:'Mojito Bleu Berry',price:20}, mo6:{name:'Mojito Ananas',price:20},
+  mo7:{name:'Mojito Coco',price:20}, mo8:{name:'Mojito Framboise',price:20},
+  // Boissons chaudes
+  ch1:{name:'Café Noir',price:7}, ch2:{name:'Café Crème',price:6},
+  ch3:{name:'Café Américain',price:7}, ch4:{name:'Cappuccino',price:10},
+  ch5:{name:'Lait Chaud',price:6}, ch6:{name:'Chocolat Chaud',price:7},
+  ch7:{name:'Thé Chamali',price:6}, ch8:{name:'Thé Noir',price:4}
+};
+
+// ══════════════════════════════════════════
+// PANIER
+// ══════════════════════════════════════════
+var cart = {};
+
+// Lecture table depuis URL
+(function(){
+  var t = new URLSearchParams(window.location.search).get('table');
+  if (t) {
+    document.getElementById('tableInput').value = t;
+    var b = document.getElementById('tableBadge');
+    b.textContent = '🪑 Table N° ' + t;
+    b.style.display = 'inline-block';
+  }
+})();
+
+// Ajouter un article
+function addItem(id) {
+  if (!ITEMS[id]) return;
+  cart[id] = cart[id] ? { name: cart[id].name, price: cart[id].price, qty: cart[id].qty + 1 } : { name: ITEMS[id].name, price: ITEMS[id].price, qty: 1 };
+  refreshCtrl(id);
+  refreshBar();
+}
+
+// Changer la quantité (menu ou modal)
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  refreshCtrl(id);
+  refreshBar();
+  if (document.getElementById('modalOverlay').classList.contains('open')) renderCart();
+}
+
+// ══════════════════════════════════════════
+// RENDU DU CONTRÔLE +/- SUR CHAQUE ARTICLE
+// ══════════════════════════════════════════
+function refreshCtrl(id) {
+  var isTaco = id.indexOf('tc') === 0;
+
+  if (isTaco) {
+    var wrap = document.getElementById('tctrl-' + id);
+    if (!wrap) return;
+    if (cart[id]) {
+      wrap.innerHTML =
+        '<div class="taco-qty-ctrl">' +
+          '<button class="taco-qty-btn taco-btn-minus" onclick="changeQty(\'' + id + '\',-1)">−</button>' +
+          '<span class="taco-num">' + cart[id].qty + '</span>' +
+          '<button class="taco-qty-btn taco-btn-add" onclick="changeQty(\'' + id + '\',1)">+</button>' +
+        '</div>';
+    } else {
+      wrap.innerHTML = '<button class="taco-add" onclick="addItem(\'' + id + '\')">+</button>';
+    }
+  } else {
+    var ctrl = document.getElementById('ctrl-' + id);
+    var row  = document.getElementById('item-' + id);
+    if (!ctrl) return;
+    if (cart[id]) {
+      ctrl.innerHTML =
+        '<button class="qty-btn btn-minus" onclick="changeQty(\'' + id + '\',-1)">−</button>' +
+        '<span class="qty-num">' + cart[id].qty + '</span>' +
+        '<button class="qty-btn btn-add" onclick="changeQty(\'' + id + '\',1)">+</button>';
+      if (row) row.classList.add('in-cart');
+    } else {
+      ctrl.innerHTML = '<button class="qty-btn btn-add" onclick="addItem(\'' + id + '\')">+</button>';
+      if (row) row.classList.remove('in-cart');
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+// BARRE DU BAS
+// ══════════════════════════════════════════
+function refreshBar() {
+  var keys = Object.keys(cart);
+  var totalQty   = keys.reduce(function(s,k){ return s + cart[k].qty; }, 0);
+  var totalPrice = keys.reduce(function(s,k){ return s + cart[k].qty * cart[k].price; }, 0);
+  var bar = document.getElementById('cartBar');
+  if (totalQty > 0) {
+    bar.style.display = 'block';
+    document.getElementById('cartBadge').textContent = totalQty + ' article' + (totalQty > 1 ? 's' : '');
+    document.getElementById('cartTotalDisp').textContent = totalPrice + ' dhs';
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════
+function openModal() {
+  renderCart();
+  document.getElementById('modalOverlay').classList.add('open');
+  // Prevent body scroll behind modal on iOS
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeOutside(e) {
+  if (e.target.id === 'modalOverlay') closeModal();
+}
+
+function renderCart() {
+  var list = document.getElementById('cartItemsList');
+  var keys = Object.keys(cart);
+  var btn  = document.getElementById('sendBtn');
+
+  if (keys.length === 0) {
+    list.innerHTML = '<div class="cart-empty">🛒 Votre panier est vide</div>';
+    document.getElementById('summaryTotal').textContent = '0 dhs';
+    btn.disabled = true;
+    return;
+  }
+
+  btn.disabled = false;
+  var html = '', total = 0;
+  keys.forEach(function(id) {
+    var it = cart[id];
+    total += it.qty * it.price;
+    html +=
+      '<div class="cart-item-row">' +
+        '<div class="cart-item-info">' +
+          '<div class="cart-item-name">' + it.name + '</div>' +
+          '<div class="cart-item-sub">' + it.price + ' dhs × ' + it.qty + ' = ' + (it.price * it.qty) + ' dhs</div>' +
+        '</div>' +
+        '<div class="cart-item-qty">' +
+          '<button class="cq-btn cq-minus" onclick="changeQty(\'' + id + '\',-1)">−</button>' +
+          '<span class="cq-num">' + it.qty + '</span>' +
+          '<button class="cq-btn cq-plus" onclick="changeQty(\'' + id + '\',1)">+</button>' +
+        '</div>' +
+      '</div>';
+  });
+  list.innerHTML = html;
+  document.getElementById('summaryTotal').textContent = total + ' dhs';
+}
+
+// ══════════════════════════════════════════
+// ENVOI WHATSAPP + CONFIRMATION
+// ══════════════════════════════════════════
+function sendWhatsApp() {
+  var keys = Object.keys(cart);
+  if (keys.length === 0) return;
+
+  var table     = document.getElementById('tableInput').value.trim();
+  var remarques = document.getElementById('remarques').value.trim();
+  var tableInfo = table ? 'Table N° ' + table : 'Table non précisée';
+  var heure     = new Date().toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' });
+
+  var lignes = '', total = 0;
+  keys.forEach(function(id) {
+    var it = cart[id];
+    total += it.qty * it.price;
+    lignes += '• ' + it.qty + 'x ' + it.name + ' — ' + (it.price * it.qty) + ' dhs\n';
+  });
+
+  var msg =
+    '🍽️ *NOUVELLE COMMANDE — MAISON CHEF*\n' +
+    '━━━━━━━━━━━━━━━━━━━━\n' +
+    '🪑 ' + tableInfo + '\n' +
+    '🕐 ' + heure + '\n' +
+    '━━━━━━━━━━━━━━━━━━━━\n' +
+    '📋 *Commande :*\n' + lignes +
+    '━━━━━━━━━━━━━━━━━━━━\n' +
+    '💰 *Total : ' + total + ' dhs*';
+  if (remarques) {
+    msg += '\n━━━━━━━━━━━━━━━━━━━━\n📝 *Remarques :*\n' + remarques;
+  }
+  msg += '\n━━━━━━━━━━━━━━━━━━━━\n✅ Merci !';
+
+  var waUrl = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+
+  // iOS Safari requires the link to be clicked synchronously within the user gesture.
+  // Update the hidden anchor and click it directly (no createElement + append dance).
+  var waLink = document.getElementById('waLink');
+  waLink.href = waUrl;
+  waLink.click();
+
+  closeModal();
+  showConfirmation(keys, total, table, heure, remarques);
+}
+
+function showConfirmation(keys, total, table, heure, remarques) {
+  var sub = table ? 'Table N° ' + table + '  ·  ' : '';
+  sub += '🕐 ' + heure + '  ·  ✓ WhatsApp notifié';
+  document.getElementById('confirmSub').textContent = sub;
+
+  var html = '<div class="confirm-card-title">📋 Récapitulatif</div>';
+  keys.forEach(function(id) {
+    var it = cart[id];
+    html +=
+      '<div class="confirm-row">' +
+        '<span class="confirm-row-name">' + it.qty + 'x ' + it.name + '</span>' +
+        '<span class="confirm-row-price">' + (it.qty * it.price) + ' dhs</span>' +
+      '</div>';
+  });
+  html += '<div class="confirm-total"><span>Total</span><span>' + total + ' dhs</span></div>';
+  document.getElementById('confirmCard').innerHTML = html;
+
+  var noteEl = document.getElementById('confirmNote');
+  if (remarques) {
+    noteEl.textContent = '📝 ' + remarques;
+    noteEl.style.display = 'block';
+  } else {
+    noteEl.style.display = 'none';
+  }
+
+  document.getElementById('confirmOverlay').classList.add('show');
+  window.scrollTo(0, 0);
+}
+
+function resetOrder() {
+  Object.keys(cart).forEach(function(id) {
+    delete cart[id];
+    refreshCtrl(id);
+  });
+  refreshBar();
+  document.getElementById('remarques').value = '';
+  document.getElementById('confirmOverlay').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function goTo(id, btn) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  btn.classList.add('active');
+}
+var sections = ['sandwichs','tacos','pasticcio','me9ila','omelette','plats','boissons'];
+window.addEventListener('scroll', function(){
+  var cur = sections[0];
+  sections.forEach(function(id){
+    var el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < 85) cur = id;
+  });
+  document.querySelectorAll('.nav-tab').forEach(function(b, i){
+    b.classList.toggle('active', sections[i] === cur);
+  });
+});
+</script>
+</body>
+</html>
